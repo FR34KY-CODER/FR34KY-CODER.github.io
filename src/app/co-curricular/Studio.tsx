@@ -20,6 +20,7 @@ function Post({item,active}:{item:Piece;active:boolean}){
  const [embedOpen,openEmbed]=useState(false);
  useEffect(()=>{if(!active)openEmbed(false);},[active]);
  const [muted,mute]=useState(true),[playing,setPlaying]=useState(false);
+ const [failed,setFailed]=useState(false);
  const [liked,like]=useState(false),[saved,save]=useState(false),[notice,setNotice]=useState("");
  const account=item.travel?'gt4_fr34k':'fr34k_be4t';
  const url='https://www.instagram.com/'+account+'/'+(item.video||item.reel?'reel':'p')+'/'+item.code+'/';
@@ -34,10 +35,11 @@ function Post({item,active}:{item:Piece;active:boolean}){
  },[active]);
  async function share(){try{if(navigator.share)await navigator.share({url,title:item.title});else{await navigator.clipboard.writeText(url);setNotice("Link copied");}}catch{setNotice("Use the Instagram link below to share.");}}
  return <article className="feed-post" aria-label={item.label}>
- {item.video?<video ref={video} muted={muted} playsInline loop preload="none" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} poster={'/images/culture/'+item.code+'.webp'} src={'/studio/'+item.code+'.mp4'}/>:
- (item.embed||embedOpen)?<iframe title={item.title} loading="lazy" src={'https://www.instagram.com/'+(item.reel?'reel':'p')+'/'+item.code+'/embed/'}/>:<Image src={'/images/culture/'+item.code+'.webp'} width={360} height={500} alt={item.title+' by @'+account}/>}
+ {item.video?<video ref={video} muted={muted} playsInline loop preload="none" onError={()=>setFailed(true)} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} poster={'/images/culture/'+item.code+'.webp'} src={'/studio/'+item.code+'.mp4'}/>:
+ (item.embed||embedOpen)?<iframe title={item.title} allow="autoplay; encrypted-media; fullscreen" loading="lazy" src={'https://www.instagram.com/'+(item.reel?'reel':'p')+'/'+item.code+'/embed/'}/>:<Image src={'/images/culture/'+item.code+'.webp'} width={360} height={500} alt={item.title+' by @'+account}/>}
  <div className="feed-top"><span>{item.video||item.reel?"Reels":"Post"}</span>{item.video&&<button aria-label={muted?"Unmute reel":"Mute reel"} onClick={()=>mute(!muted)}>{muted?<VolumeX/>:<Volume2/>}</button>}</div>
  {item.reel&&!embedOpen&&<button className="travel-play" onClick={()=>openEmbed(true)} aria-label="Watch travel reel"><Play size={24}/></button>}
+ {(failed||embedOpen||item.embed)&&<a className="ig-original" href={url} target="_blank" rel="noreferrer">Open original ↗</a>}
  <div className="feed-actions">
  {item.video&&<button aria-label={playing?"Pause reel":"Play reel"} onClick={()=>{if(video.current?.paused)void video.current.play().catch(()=>{});else video.current?.pause();}}>{playing?<Pause/>:<Play/>}</button>}
  <button aria-label="Like post" aria-pressed={liked} onClick={()=>mark("like")}><Heart fill={liked?"currentColor":"none"}/></button>

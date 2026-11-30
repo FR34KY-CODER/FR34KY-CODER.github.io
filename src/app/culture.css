@@ -106,28 +106,6 @@
 @media(max-width:760px){.music-library{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:680px){.goku-atlas{width:138vw;left:-46vw}.goku-atlas .energy-wave{left:96%}}
 /* Chapter cuts run on a clock after crossing the next chapter's threshold. */
-.chapter-cut{position:fixed;inset:0;z-index:64;pointer-events:none;overflow:hidden;isolation:isolate}
-
-.cut-reels,.cut-vinyl{display:grid;place-items:center}
-.chapter-cut{background:#000;animation:chapter-reveal var(--cut-time) linear both}
-@keyframes chapter-reveal{0%,83%{opacity:1}100%{opacity:0}}
-.cut-reels .cinema-wipe{position:static;inset:auto;width:100%;height:70vh;display:grid;place-items:center;opacity:1;overflow:visible}
-.cut-reels .cinema-wipe svg{height:100%;width:min(94vw,1100px);animation:reel-pass var(--cut-time) ease-in-out both}
-.cut-reels .spool{animation:reel-spin var(--cut-time) ease-in-out both}
-@keyframes reel-spin{from{transform:rotate(-130deg)}to{transform:rotate(175deg)}}
-@keyframes reel-pass{from{transform:translateY(22%) scale(.78)}55%{transform:scale(1)}to{transform:translateY(-12%) scale(1.12)}}
-.cut-vinyl .record{animation:vinyl-pass var(--cut-time) ease-in-out both}
-@keyframes vinyl-pass{from{transform:translateY(26vh) rotate(-125deg) scale(.46)}58%{transform:rotate(12deg) scale(1)}to{transform:rotate(120deg) scale(3.4)}}
-.cut-blast{--actor:min(142svh,112vw)}
-.blast-actor{position:absolute;left:calc(var(--actor) / -3);bottom:0;width:var(--actor);aspect-ratio:1.5;background:url('/images/culture/goku-sequence.webp') no-repeat;background-size:400% 200%;animation:firing-poses var(--cut-time) steps(1,end) both}
-@keyframes firing-poses{0%{background-position:0 0}9%{background-position:33.333% 0}18%{background-position:66.667% 0}27%{background-position:100% 0}39%{background-position:0 100%}46%{background-position:33.333% 100%}51%{background-position:66.667% 100%}56%,100%{background-position:100% 100%}}
-.charge-light{position:absolute;width:8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 10%,#b4fcff 32%,#56c7ff88 50%,transparent 72%);animation:palm-charge var(--cut-time) linear both}
-@keyframes palm-charge{0%,9%{left:71%;top:54%;opacity:0;transform:scale(.2)}18%{left:23%;top:63%;opacity:.6}27%,38%{left:15%;top:68%;opacity:1;transform:scale(1.5)}45%{left:19%;top:67%}46%{left:75%;top:54%}51%{left:83%;top:52%}56%,100%{left:91%;top:50%;opacity:1;transform:scale(1.5)}}
-/* Both layers of the beam share the origin of the extended palms. */
-.blast-beam{position:absolute;left:95%;top:54%;height:clamp(65px,17svh,145px);width:100vw;transform-origin:left center;clip-path:polygon(0 49%,4% 32%,21% 19%,100% 0,100% 100%,21% 81%,4% 68%,0 51%);background:linear-gradient(#4976ff,#4cc8ff 20%,#b0faff 35%,white 46% 54%,#b0faff 65%,#4cc8ff 80%,#4976ff);animation:beam-fire var(--cut-time) linear both}
-@keyframes beam-fire{0%,55%{transform:translateY(-50%) scale(0,.14)}63%{transform:translateY(-50%) scale(1,.72)}74%{transform:translateY(-50%) scale(1,1.1)}86%,100%{transform:translateY(-50%) scale(1,4)}}
-.blast-exposure{position:absolute;inset:0;background:linear-gradient(100deg,#b2eaff,#f9ffff 64%);animation:beam-exposure var(--cut-time) linear both}
-@keyframes beam-exposure{0%,73%{opacity:0}79%{opacity:.12}86%,100%{opacity:1}}
 .screen-library{padding-top:clamp(44px,7vw,90px)}.screen-library>section+section{margin-top:38px}.screen-library h2{font-size:clamp(26px,3.5vw,49px);letter-spacing:-.055em;font-weight:670;margin-bottom:15px}.screen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(145px,42%),1fr));gap:20px 14px}.screen-grid button{text-align:left;align-self:start}.screen-grid img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:7px}.screen-grid b,.screen-grid small{display:block;line-height:1.25;margin-top:6px}.screen-grid small{font-size:11px;color:#d5bfa9}.screen-grid button:hover b{text-decoration:underline}
 .studio-phone{position:relative;width:min(100%,320px);justify-self:center;border:6px solid #131115;border-radius:38px;background:#0b0a0c;box-shadow:0 0 0 2px #716975,0 20px 52px #120c184e;overflow:hidden}
 .phone-island{position:absolute;z-index:3;top:9px;left:50%;transform:translateX(-50%);width:27%;height:17px;border-radius:30px;background:#050505;pointer-events:none}
@@ -142,9 +120,9 @@
 .site-nav__brand>a,.site-nav__links>nav,.site-nav__links>div,.site-nav__links>button{background:transparent!important;border-color:transparent!important;color:#eae5ed!important;backdrop-filter:none}
 .site-nav__links nav a{color:#d4cdd8!important;background:transparent!important;text-transform:none;letter-spacing:0;font:600 14px var(--font-archivo)}.site-nav__links nav a[aria-current=page]{background:#f0e4d4!important;color:#30252b!important}.site-nav__brand>a>span>span+span{display:none}
 @media(max-width:680px){.studio-phone{width:min(76vw,305px)}}
-@media(prefers-reduced-motion:reduce){.chapter-cut{display:none}.anime-belt{animation:none}.anime-marquee{overflow:auto}.anime-belt>div[aria-hidden=true]{display:none}}
+@media(prefers-reduced-motion:reduce){.anime-belt{animation:none}.anime-marquee{overflow:auto}.anime-belt>div[aria-hidden=true]{display:none}}
 .studio-phone{width:min(100%,405px)}.phone-feed{height:min(80svh,720px)}.feed-post iframe{width:100%;height:100%;border:0}.global-library>div{scrollbar-width:none}.global-library>div::-webkit-scrollbar{display:none}.library-count{display:block;margin:8px 0;color:#c6bacd}.global-library input:focus-visible{outline:2px solid #c49fe3}.global-library .more-tracks{display:block;margin:12px auto}
-@media(max-width:680px){.studio-phone{width:min(89vw,400px)}.cut-blast{--actor:106vw}.blast-actor{bottom:18svh}}
+@media(max-width:680px){.studio-phone{width:min(89vw,400px)}}
 .global-library .music-search{display:flex;align-items:center;gap:12px;padding:0 14px;border:1px solid #665b6e;background:#322c37;border-radius:12px}.global-library .music-search:focus-within{border-color:#d9b6df;box-shadow:0 0 0 2px #d9b6df24}.global-library .music-search input{margin:0;padding:13px 0;background:transparent;border:0;outline:0;min-width:0;width:100%}.global-library[open]{max-height:88svh;overflow:auto;scrollbar-width:none}.global-library .library-track{border-radius:7px}.global-library .library-track:is(:hover,:focus-visible){background:#3b323f}
 .travel-play{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px;border:1px solid #fff9;border-radius:50%;background:#0009;color:#fff}
 
@@ -156,3 +134,19 @@ dialog::backdrop{cursor:auto}
 .movie-ticket .ticket-copy{min-width:0}.movie-ticket .ticket-copy p{margin-left:0}
 .movie-ticket button{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#f3d29b}
 @media(max-width:480px){.movie-ticket[open]{grid-template-columns:1fr;gap:10px}.movie-ticket .ticket-poster{width:auto;height:min(32svh,205px)}.movie-ticket h3{margin-top:5px}}
+.in-chapter-cut,.in-chapter-cut body{overflow:hidden!important;overscroll-behavior:none}
+.culture section[data-arriving]{position:fixed;inset:0 0 auto;z-index:60;width:100%;min-height:100dvh;max-height:100dvh;overflow:hidden;pointer-events:none}
+.chapter-director{position:fixed;inset:0;z-index:62;isolation:isolate;touch-action:none}
+.chapter-director[hidden],.guide-bubble[hidden]{display:none}
+.guide-actor{position:absolute;left:0;top:0;aspect-ratio:1/2;pointer-events:none}
+.guide-actor img{display:none;position:absolute;inset:0;width:100%;height:100%}
+[data-pose=arrival] .pose-arrival,[data-pose=question] .pose-question,[data-pose=excited] .pose-excited{display:block}
+.chapter-director[data-scene=anime] .guide-actor[data-pose=arrival]{animation:instant-arrival .38s ease-out both}
+@keyframes instant-arrival{0%{opacity:0;clip-path:inset(48% 0 48%);filter:brightness(2)}45%{opacity:.86;clip-path:inset(4% 0 6%)}100%{opacity:1;clip-path:inset(0);filter:brightness(1)}}
+.chapter-director:not([data-scene=anime]) :is(.guide-actor,.guide-bubble){display:none}
+.guide-bubble{position:absolute;left:min(57%,calc(100% - 220px));bottom:clamp(130px,36dvh,400px);max-width:220px;padding:16px 21px;background:#fff3d9;color:#211629;border-radius:22px 22px 22px 4px;border:2px solid #211629;box-shadow:4px 5px #211629;font-size:clamp(18px,2vw,27px);font-weight:750;letter-spacing:-.045em;line-height:1.08}
+.cut-navigation{position:absolute;bottom:16px;right:16px;display:flex;gap:1px;border:1px solid #ffffff49;background:#18151c;color:#fff8ef;border-radius:22px;overflow:hidden}.cut-navigation button{padding:7px 13px;font-size:13px}.cut-navigation button:focus-visible{outline:2px solid #ffd6ac;outline-offset:-3px}.cut-navigation .cut-skip{color:#d9d2cc;border-left:1px solid #ffffff28}
+.anime-name{display:flex;align-items:flex-end;gap:clamp(12px,2vw,28px)}.guide-dock{width:clamp(45px,6vw,95px);height:auto;aspect-ratio:1/2}.anime[data-arriving] .guide-dock{visibility:hidden}
+.ig-original{position:absolute;z-index:4;left:12px;bottom:75px;padding:8px 12px;background:#15131ded;color:white;border-radius:20px}
+@media(max-width:680px){.studio-viewer{min-height:100svh;gap:12px;padding-top:70px;padding-bottom:20px}.studio-menu h2{font-size:clamp(30px,9vw,45px)}.studio-profiles{margin-top:5px}.studio-phone{width:min(89vw,400px)}.phone-feed{height:min(65svh,620px)}.guide-bubble{bottom:47dvh}}
+.guide-actor img{object-fit:contain;object-position:center bottom}.guide-actor[data-pose=full] .pose-full{display:block}.guide-dock{width:clamp(65px,8vw,132px);height:auto;aspect-ratio:276/640;object-fit:contain}.guide-bubble{bottom:56dvh}

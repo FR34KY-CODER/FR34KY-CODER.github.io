@@ -1,3 +1,5 @@
+import anime from "@/data/anime-ratings.json";
+import artists from "@/data/listening.json";
 import { PROJECTS } from "@/data/projects";
 import { FACTORY_CRATES } from "@/data/factory";
 import { PROFILE } from "@/data/profile";
@@ -73,7 +75,7 @@ function formatProjectReply(p: (typeof PROJECTS)[number]): Omit<BotReply, "id" |
   };
 }
 
-export function resolveDevBotQuery(rawInput: string): Omit<BotReply, "id" | "sender"> {
+export function resolveDevBotQuery(rawInput: string, pathname = "/"): Omit<BotReply, "id" | "sender"> {
   const input = rawInput.trim();
   const lower = input.toLowerCase();
 
@@ -95,6 +97,26 @@ export function resolveDevBotQuery(rawInput: string): Omit<BotReply, "id" | "sen
       ],
     };
   }
+
+  const currentPage = /^((what.s|what is|tell me about|explain) (here|this( page)?)|more)[?!. ]*$/.test(lower);
+  const topic = currentPage ? pathname : lower;
+  const personal = (text:string, label:string, href:string) => ({text,links:[{label,href}]});
+  if (/\b(anime|anilist|ovas?)\b/.test(topic))
+    return personal("Ojasvi keeps an AniList with personal scores and a separate OVA shelf. Some of the highest rated are "+anime.highest.slice(0,3).map(a=>a.title).join(", ")+".","Browse anime","/co-curricular#anime");
+  if (/\b(music|songs?|artists?|bands?|audiophile|listening|lossless)\b/.test(topic) || artists.some(a=>topic.includes(a.name.toLowerCase())))
+    return personal("Ojasvi listens to lossless music on Apple Music. His shelves include Bollywood, Indian indie and English tracks, with artists like Shreya Ghoshal, Dream Note and LINKIN PARK.","Listening room","/co-curricular#listening");
+  if (/\b(guitar|singing|vocals?|sketch(es)?|artwork|painting|reels?|instagram)\b/.test(topic))
+    return personal("The studio has vocals, guitar, sketches and artwork from @fr34k_be4t, plus travel posts from @gt4_fr34k.","Open the studio","/co-curricular#studio");
+  if (/\b(movies?|films?|cinema|shows?|series|television)\b/.test(topic))
+    return personal("Film picks include The Prestige, Everything Everywhere All at Once and the Saw series. The television shelf includes The Flash, Supernatural and The Boys.","Film and television","/co-curricular#cinema");
+  if (/\b(jaipur|caf[eé]s?|heritage|restaurants?)\b/.test(topic))
+    return personal("The Jaipur guide follows the walled city, its cafes and bazaars, and the working neighbourhoods toward Ajmer Road.","Jaipur guide","/jaipur");
+  if (/\b(life|bikes?|convocation|outings?|photos?|two wheels)\b/.test(topic))
+    return personal("The personal album covers Celebal team outings, bikes, college and convocation, including graduation video.","Life in frames","/life");
+  if (/co[- ]?curricular|hobbies|outside (of )?work|interests|free time/.test(topic))
+    return personal("Outside engineering, Ojasvi sings, plays guitar, sketches, listens to music and follows film, television and anime.","Co-curricular","/co-curricular");
+  if (/\b(dav|school|childhood|journey)\b/.test(topic))
+    return personal("The journey runs from childhood and DAV School through LNMIIT in Jaipur to engineering at Celebal Technologies.","Along the way","/#under-the-hood");
 
   if (
     lower.startsWith("/edu") ||

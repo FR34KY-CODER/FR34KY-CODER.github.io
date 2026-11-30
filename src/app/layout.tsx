@@ -7,6 +7,8 @@ import { RoleProvider } from "@/context/RoleContext";
 import { Header } from "@/components/chrome/Header";
 import { DeterministicDevBotCompanion } from "@/components/chrome/DeterministicDevBotCompanion";
 import "./culture.css";
+import "./city-edition.css";
+import "./story.css";
 import { PortfolioPlayer } from "@/components/chrome/PortfolioPlayer";
 import { RouteIris } from "@/components/chrome/RouteIris";
 import { CustomCursor } from "@/components/chrome/CustomCursor";
@@ -69,7 +71,7 @@ export default function RootLayout({
           <PortfolioPlayer />
           <main className="relative min-h-screen">{children}</main>
           <DeterministicDevBotCompanion />
-          <Footer />
+          <div className="footer-sheet"><Footer /></div>
         </RoleProvider></CatalogProvider>
       </body>
     </html>

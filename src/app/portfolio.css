@@ -85,7 +85,7 @@
 .atlas-wordmark { position:relative; width:fit-content; }
 .atlas-wordmark::after { content:""; display:block; width:100%; height:1px; margin-top:8px; background:linear-gradient(90deg,#a5f4cf,transparent); transform-origin:left; animation:trace-line .7s ease-out both; }
 [data-collaboration] [data-night] { background:#17252a; }
-#under-the-hood { background:#e5efe8; }
+
 @media(prefers-reduced-motion:reduce) {
   .atlas-wordmark::after, :is(.work-route,.case-route,.contact-route) h1::after {animation:none;}
 }
@@ -199,3 +199,42 @@ footer[data-night]::before { content:""; position:absolute; inset:-15px 0 auto; 
 .route-iris.opening {display:block;animation:open-iris .52s cubic-bezier(.32,.02,.35,1) both;}
 @keyframes open-iris {from {--iris-radius:3px;} to {--iris-radius:150vmax;}}
 @media(prefers-reduced-motion:reduce){.route-iris.opening{display:none;}}
+.swarm-stage{background:radial-gradient(ellipse at 64% 44%,#221b30,#0e0d16 60%,#090910);--departure:0}
+.swarm-canvas,.swarm-fallback{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.swarm-stage .signal-identity{top:clamp(115px,22svh,230px);max-width:41vw}
+.swarm-stage .signal-identity h1{font-size:clamp(58px,7.8vw,150px);line-height:.88;margin:14px 0 10px}
+.swarm-stage .signal-branches{position:absolute;left:6vw;top:59%;display:grid;grid-template-columns:max-content max-content;gap:7px}
+.swarm-stage .signal-branches button:nth-child(n){position:static;transform:none}
+.swarm-stage :is(.signal-identity,.signal-branches,.signal-foot){opacity:calc(1 - var(--departure)*.96)}
+.swarm-stage .wire-popup{position:absolute;top:34%;left:auto;right:8%;z-index:4}
+.swarm-fallback{display:none;pointer-events:none}.swarm-stage[data-particle-fallback=true] .swarm-fallback{display:block;background:radial-gradient(ellipse at 70% 45%,#957a9a35,transparent 39%)}
+@media(max-width:719px){.swarm-stage .signal-identity{top:80px;max-width:90vw}.swarm-stage .signal-identity h1{font-size:clamp(43px,12vw,76px);margin:7px 0}.swarm-stage .signal-branches{left:5vw;right:5vw;top:57%;display:flex;justify-content:center;flex-wrap:wrap}.swarm-stage .signal-foot{max-height:31svh;overflow:visible}.swarm-stage .signal-brief{max-height:4.3em;overflow-y:auto}}
+.swarm-stage .signal-volume{touch-action:pan-y}.swarm-stage .wire-popup{right:auto}.swarm-stage .thread-tip{pointer-events:none}
+
+.swarm-stage .signal-identity a { margin-right: 14px; }
+.swarm-stage .atlas-dismiss { padding: 4px 8px; color: #d7cfdf; font-size: 13px; }
+.swarm-stage .signal-foot:has(.atlas-dismiss) { border-color: var(--signal); }
+.swarm-stage .signal-cases summary:focus-visible,
+.swarm-stage button:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+@media (max-width:719px) {
+  .signal-journey { height:auto; }
+  .signal-stage.swarm-stage {
+    position:relative; display:flex; flex-direction:column; height:auto; min-height:100svh;
+    padding-top:84px; overflow:visible;
+  }
+  .swarm-stage .signal-identity {
+    order:0; position:relative; inset:auto; margin:0 5vw; max-width:none;
+  }
+  .swarm-stage .signal-volume {
+    order:1; position:relative; inset:auto; height:clamp(170px,30svh,280px); width:100%;
+  }
+  .swarm-stage .signal-branches {
+    order:2; position:static; display:grid; grid-template-columns:1fr 1fr;
+    margin:0 5vw 16px; gap:6px;
+  }
+  .swarm-stage .signal-branches button:nth-child(n) { width:100%; min-height:42px; justify-content:center; }
+  .swarm-stage .signal-foot { order:3; position:relative; inset:auto; max-height:none; flex:1; }
+  .swarm-stage .signal-foot .signal-brief { max-height:none; overflow:visible; }
+  .swarm-stage .signal-cases ul { right:auto; left:50%; transform:translateX(-50%); }
+}
