@@ -167,10 +167,11 @@ function ContactConsoleContent() {
     <div className="contact-route min-h-screen bg-[#f4f1ea] text-[#0f1217]">
       <section data-paper="" className="mx-auto grid max-w-[1440px] items-start gap-10 px-[7vw] pb-20 pt-28 lg:grid-cols-[.9fr_1.1fr] lg:pt-36">
         <header>
-          <p className="studio-kicker">Contact</p>
-          <h1 className="mt-5 text-6xl font-bold leading-none tracking-[-.075em] sm:text-8xl">Get in<br />touch.</h1>
+          <p className="studio-kicker">Correspondence</p>
+          <h1 className="mt-5 text-6xl font-bold leading-none tracking-[-.075em] sm:text-8xl">Write to<br />Ojasvi.</h1>
           <p className="my-5 max-w-sm">{draftOnly ? "Write a message and send it from your email app." : "Tell me about your project or an open role."}</p>
           <a className="studio-text-link break-all" href={"mailto:" + PROFILE.email}>{PROFILE.email}</a>
+          <div className="postmark" aria-hidden="true">OG<br/><small>JAIPUR</small></div>
         </header>
         <div>
           <form

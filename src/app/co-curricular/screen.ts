@@ -33,3 +33,17 @@ export const extraSeries=[
 ];
 export function posterRow([title,id,year,genre,summary,venue]:string[]){return [title,id,id,year,genre,summary,venue];}
 
+
+export const seedFilms=[
+ ["Saw","saw","tt0387564","2004","Horror","Two strangers wake in a locked room with a tape, a timer and a choice.","Jigsaw’s workshop"],
+ ["Everything Everywhere All at Once","everything-everywhere","tt6710474","2022","Sci-fi adventure","A laundromat owner facing an audit tumbles through the lives she might have lived.","The multiverse"],
+ ["The Amazing Spider-Man 2","amazing-spider-man-2","tt1872181","2014","Superhero drama","Peter tries to keep Gwen close as Electro turns New York’s power grid against him.","New York City"],
+ ["The Dark Knight","dark-knight","tt0468569","2008","Crime thriller","A new district attorney gives Gotham hope. The Joker makes that hope his target.","Gotham City"],
+ ...extraMovies.map(posterRow),
+];
+export const seedSeries=[
+ ["The Flash","the-flash","tt3107288","2014–2023","Superhero series","A lightning strike gives Barry Allen extraordinary speed and a second chance to investigate his mother’s death.","Central City"],
+ ["Supernatural","supernatural","tt0460681","2005–2020","Supernatural horror","Sam and Dean Winchester cross America in their father’s Impala, hunting the things behind local legends.","The Impala"],
+ ["The Boys","the-boys","tt1190634","2019–","Superhero satire","A team of vigilantes takes on Vought, the company behind America’s celebrity superheroes.","Vought Tower"],
+ ...extraSeries.map(posterRow),
+];

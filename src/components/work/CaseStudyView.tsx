@@ -19,6 +19,11 @@ interface CaseStudyViewProps {
 }
 
 export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
+  const [graphReturn, setGraphReturn] = React.useState("");
+  useEffect(() => {
+    const hash = window.location.hash;
+    setGraphReturn(/^#graph-[0-3]-[0-3]-\d{1,4}$/.test(hash) ? "/" + hash : "");
+  }, [project.slug]);
   const rootRef = useRef<HTMLDivElement>(null);
   const metricFloatRef = useRef<HTMLDivElement>(null);
 
@@ -94,11 +99,11 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
         >
           <div className="flex flex-wrap items-center gap-3 font-mono text-[12px] uppercase tracking-[0.18em]">
             <TransitionLink
-              href="/work"
+              href={graphReturn || "/work"}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#0f1217]/20 px-3 py-1 hover:bg-[#0f1217] hover:text-[#f4f1ea] transition"
             >
               <ArrowLeft size={12} />
-              <span>All Work</span>
+              <span>{graphReturn ? "Return to graph" : "All Work"}</span>
             </TransitionLink>
             <span className="text-[#0f1217]/75">
               {project.number} · {project.year} ·{" "}

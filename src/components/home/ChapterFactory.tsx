@@ -8,9 +8,11 @@ import { useRole } from "@/context/RoleContext";
 import { useHorizontalScene } from "@/hooks/useHorizontalScene";
 
 import { ModuleLibrary } from "./ModuleLibrary";
+import {useCargo} from "./RideCargo";
 import { SceneIndex } from "./SceneIndex";
 
 export function ChapterFactory() {
+  const {count,bags}=useCargo();
   const { activeRole, setDevMood, setStageMode, setHoverInfo, setDockVisible } = useRole();
   const { sectionRef, viewportRef, trackRef, advance, position, last } = useHorizontalScene({
     onActiveChange: (active) => {
@@ -28,7 +30,7 @@ export function ChapterFactory() {
     const track = trackRef.current;
     const section = sectionRef.current;
     if (!viewport || !track || !section) return;
-    const media = window.matchMedia("(min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)");
+    const media = window.matchMedia("(prefers-reduced-motion: no-preference)");
     const items = Array.from(track.querySelectorAll<HTMLElement>(".factory-crate"));
     let centers: number[] = [];
     let previous = 0;
@@ -64,6 +66,7 @@ export function ChapterFactory() {
     };
   }, [sectionRef, viewportRef, trackRef]);
 
+  const stamped = Math.ceil(processed / FACTORY_CRATES.length * count);
   return (
     <>
     <section id="the-factory" ref={sectionRef} data-night="" className="motion-scene factory-scene" aria-labelledby="factory-title">
@@ -75,6 +78,7 @@ export function ChapterFactory() {
           <button disabled={position === 0} onClick={() => advance(-1)} aria-label="Previous modules"><ArrowLeft size={18} /></button><span>Module {position + 1} of {FACTORY_CRATES.length}</span><button disabled={position === last} onClick={() => advance(1)} aria-label="Next modules"><ArrowRight size={18} /></button>
         </div>
       </div>
+      <div className="factory-agents" aria-hidden="true"><span>Build</span><span>Inspect</span></div>
       <div className="factory-gantry" aria-hidden="true"><div className="factory-press"><div className="factory-press-head"><i /><i /><i /><div className="factory-piston" /><div className="factory-press-plate" /></div></div></div>
       <div className="factory-motor" aria-hidden="true"><Cog /><Cog /></div>
       <div ref={viewportRef} className="scene-viewport factory-viewport" tabIndex={0} aria-label="Skills and modules conveyor belt">
@@ -115,8 +119,20 @@ export function ChapterFactory() {
         </div>
       </div>
       <div className="factory-belt" aria-hidden="true">{Array.from({length: 30}, (_, i) => <i key={i} />)}</div>
+      <div className="factory-receipt" aria-label="Skills from Project Street"><span data-stamped={stamped>0}>{stamped} / {count} project bags stamped</span></div>
       <div className="factory-status"><span>{String(processed).padStart(2, "0")} / {FACTORY_CRATES.length} assembled</span></div>
     </section>
+    <SceneIndex title="Skills by project">
+      <div className="bag-ledger">
+        {bags.map(({project, skills}, index) => <article key={project.slug}>
+          <small>{index<stamped ? "Stamped" : index<count ? "Collected" : "On the street"}</small>
+          <h3><a href={`/work/${project.slug}`}>{project.title}</a></h3>
+          <p>{skills.join(" / ") || project.category}</p>
+        </article>)}
+        <article><small>Additional practice</small><h3>CAD &amp; game development</h3>
+          <p>CAD. Unity and game development through GDG workshops.</p></article>
+      </div>
+    </SceneIndex>
     <SceneIndex title="Browse skills by discipline"><ModuleLibrary /></SceneIndex>
     </>
   );

@@ -2,50 +2,69 @@
 
 import React from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import {useCatalog} from "@/context/Catalog";
-import { ROLES } from "@/data/roles";
+import { useCargo } from "./RideCargo";
 import { useRole } from "@/context/RoleContext";
 import { TransitionLink } from "@/components/chrome/TransitionLink";
 import { useHorizontalScene } from "@/hooks/useHorizontalScene";
-import { ScrollDrivenCyclist } from "./ScrollDrivenCyclist";
+import { ScrollDrivenCyclist,type BicycleRig } from "./ScrollDrivenCyclist";
 
 import { ProjectIndex } from "./ProjectIndex";
 import { SceneIndex } from "./SceneIndex";
 
 export function ChapterStreet() {
-  const {projects:PROJECTS}=useCatalog();
+  const {bags,count,collect}=useCargo();
   const { activeRole, setDevMood, setStageMode, setHoverInfo, setDockVisible } = useRole();
-  const rotationRef = React.useRef(0);
+  const bicycle=React.useRef<BicycleRig>(null);
   const { sectionRef, viewportRef, trackRef, advance, position, last } = useHorizontalScene({
     onTravel: (_travel, rotation) => {
-      rotationRef.current = rotation * 2.1;
+      bicycle.current?.ride(rotation*2.1);
+      const scene=sectionRef.current, rider=scene?.querySelector(".ride-wheel")?.closest("svg")?.getBoundingClientRect();
+      if(!scene||!rider||scene.getBoundingClientRect().top>innerHeight*.75)return;
+      const houses=Array.from(scene.querySelectorAll(".storefront"));
+      const reached=houses.filter(h=>h.getBoundingClientRect().left<rider.right+35).length;
+      if(reached>0)collect(reached);
     },
     onActiveChange: (active) => {
       if (active) {
-        setStageMode("street");
+        collect(1);setStageMode("street");
         setDockVisible(true);
         setDevMood("bicycle");
       }
     },
   });
+  React.useEffect(()=>{
+    if(!count||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    const scene=sectionRef.current;
+    const tag=scene?.querySelectorAll<HTMLElement>(".house-skill")[count-1];
+    const cargo=scene?.querySelector(".rider-cargo");
+    if(!scene||!tag||!cargo)return;
+    const from=tag.getBoundingClientRect(),to=cargo.getBoundingClientRect(),bounds=scene.getBoundingClientRect();
+    const mark=document.createElement("span");mark.className="skill-in-flight";mark.textContent=tag.textContent;
+    mark.setAttribute("aria-hidden","true");
+    mark.style.left=from.left-bounds.left+"px";mark.style.top=from.top-bounds.top+"px";scene.append(mark);
+    const dx=to.left-from.left,dy=to.top-from.top;
+    const motion=mark.animate([{transform:"translate(0,0)"},{transform:`translate(${dx*.45}px,${dy*.4-38}px)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.7)`,opacity:0}],{duration:640,easing:"ease-in-out"});
+    motion.onfinish=()=>mark.remove();
+    return ()=>{motion.cancel();mark.remove();};
+  },[count,sectionRef]);
   return (
     <>
     <section id="the-street" ref={sectionRef} data-paper="" className="motion-scene street-scene" aria-labelledby="street-title">
-      <div className="street-sky" aria-hidden="true"><span className="street-sun" /><span className="street-cloud" /><div className="street-skyline">{Array.from({length: 16}, (_, i) => <i key={i} style={{height: 70 + i % 5 * 28}} />)}</div></div>
+      <div className="street-sky ride-sky" aria-hidden="true"><span className="ride-sun"/><div className="ride-ridge"/><div className="ride-towers">{Array.from({length:32},(_,i)=><i key={i} style={{height:(22+(i*17)%67)+"%"}}/>)}</div><div className="ride-trees">{Array.from({length:22},(_,i)=><i key={i}/>)}</div><div className="city-birds"><i/><i/><i/></div></div>
       <div className="scene-heading">
-        <p className="scene-eyebrow">Selected work</p>
-        <h2 id="street-title">The project <em>street.</em></h2>
-        <TransitionLink href="/work" className="underline underline-offset-4">Browse all projects</TransitionLink>
+        <p className="scene-eyebrow">Project archive</p>
+        <h2 id="street-title">Project street<span>.</span></h2>
+        <TransitionLink href="/work" className="underline underline-offset-4">Project archive ↗</TransitionLink>
         <div className="scene-controls">
           <button disabled={position === 0} onClick={() => advance(-1)} aria-label="Previous projects"><ArrowLeft size={18} /></button>
-          <span>Project {position + 1} of {PROJECTS.length}</span>
+          <span>Project {position + 1} of {bags.length}</span>
           <button disabled={position === last} onClick={() => advance(1)} aria-label="Next projects"><ArrowRight size={18} /></button>
         </div>
       </div>
       <div ref={viewportRef} className="scene-viewport street-viewport" tabIndex={0} aria-label="Project storefronts">
         <div ref={trackRef} className="scene-track street-track">
-          {PROJECTS.map((project, idx) => (
-            <div key={project.slug} className="storefront-lot">
+          {bags.map(({project,house,skills},i) => (
+            <div key={project.slug} className={"storefront-lot house-"+house} data-collected={count>i}>
               <TransitionLink
                 href={`/work/${project.slug}`}
                 data-scene-item=""
@@ -64,31 +83,10 @@ export function ChapterStreet() {
                 }
                 onMouseLeave={() => setHoverInfo(null)}
               >
-                <div className="storefront-upper" aria-hidden="true"><i /><i /><i /></div>
-                <div className="storefront-sign"><span>{project.number}</span><h3>{project.title}</h3><ArrowUpRight size={20} /></div>
-                <div className="storefront-awning" aria-hidden="true" />
-                <div className="storefront-ground">
-                  <div className="storefront-window">
-                    <p className="storefront-category">{project.subtitle}</p>
-                    <strong>{project.headlineMetric.value}</strong>
-                    <p>{project.headlineMetric.label}</p>
-                    <div className="storefront-tags">{project.roles.map(role => <span key={role}>{ROLES[role].shortLabel}</span>)}</div>
-                  </div>
-                  <div className="storefront-door" aria-hidden="true"><i /><b />
-              {idx === 0 && (
-                <svg className="shop-cat" viewBox="0 0 18 22" aria-hidden="true">
-                  <ellipse className="shop-cat__body" cx="9" cy="16" rx="6" ry="6" />
-                  <ellipse className="shop-cat__body" cx="9" cy="9" rx="4.5" ry="5" />
-                  <polygon className="shop-cat__body" points="5,5 7,0 9,4" />
-                  <polygon className="shop-cat__body" points="13,5 11,0 9,4" />
-                  <circle className="shop-cat__eyes" cx="7.5" cy="8.5" r="1" />
-                  <circle className="shop-cat__eyes" cx="10.5" cy="8.5" r="1" />
-                  <ellipse className="shop-cat__body" cx="9" cy="22" rx="1.5" ry="3" />
-                </svg>
-              )}
-                  </div>
-                </div>
-                <div className="storefront-plinth">{project.isClientEngagement ? "Client work" : "Open source"}<span>{project.year}</span></div>
+                <div className="house-roof" aria-hidden="true"/><div className="storefront-upper" aria-hidden="true"><i/><i/><i/></div>
+                <div className="storefront-sign"><h3>{project.title}</h3><ArrowUpRight size={16}/></div>
+                <div className="storefront-awning" aria-hidden="true"/>
+                <div className="storefront-ground"><div className="storefront-window"><span className="house-skill">{skills.length ? skills.slice(0,2).join(" / ") : project.category}</span><small>{skills.length} skills</small></div><div className="storefront-door" aria-hidden="true"><i/><b/></div></div>
               </TransitionLink>
               <div className="street-lamp" aria-hidden="true"><i /></div>
             </div>
@@ -106,7 +104,7 @@ export function ChapterStreet() {
         }}
         aria-label="Anime Developer riding commuter bicycle across The Street"
       >
-        <ScrollDrivenCyclist rotationRef={rotationRef} className="w-full h-full" />
+        <div className="rider-cargo" aria-live="polite">{count>0 && count+" / "+bags.length+" bags"}</div><ScrollDrivenCyclist ref={bicycle} className="w-full h-full" />
       </div>
     </section>
     <SceneIndex title="Project index"><ProjectIndex /></SceneIndex>
