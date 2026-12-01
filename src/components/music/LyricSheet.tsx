@@ -6,7 +6,7 @@ type Line={at:number;text:string};
 type Page={lines:Line[];plain?:string;message?:string};
 const cache=new Map<string,Page>();
 let cooldown=0;
-export function LyricSheet({track,time,seek}:{track:Track;time:number;seek:(n:number)=>void}){
+export function LyricSheet({track,time,seek,children}:{children?:React.ReactNode;track:Track;time:number;seek:(n:number)=>void}){
  const [page,setPage]=useState<Page>({lines:[],message:"Finding lyrics…"});
  const sheet=useRef<HTMLDivElement>(null);
  useEffect(()=>{
@@ -39,5 +39,5 @@ export function LyricSheet({track,time,seek}:{track:Track;time:number;seek:(n:nu
  },[track]);
  const active=page.lines.reduce((idx,line,i)=>line.at<=time?i:idx,-1);
  useEffect(()=>{const el=sheet.current?.querySelector<HTMLElement>('[aria-current="true"]');if(el&&sheet.current)sheet.current.scrollTo({top:el.offsetTop-sheet.current.clientHeight*.38,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"});},[active,page]);
- return <section className="lyric-area"><header>Lyrics <small>LRCLIB</small></header><div ref={sheet} className="lyric-lines">{page.lines.length?page.lines.map((l,i)=><button key={i} aria-current={i===active} onClick={()=>seek(l.at)}>{l.text||"♪"}</button>):<p>{page.message||page.plain||"Lyrics unavailable for this recording."}</p>}</div></section>;
+ return <section className="lyric-area"><header>Lyrics <small>LRCLIB</small></header><div ref={sheet} className="lyric-lines">{page.lines.length?page.lines.map((l,i)=><button key={i} aria-current={i===active} onClick={()=>seek(l.at)}>{l.text||"♪"}</button>):<p>{page.message||page.plain||"Lyrics unavailable for this recording."}</p>}</div>{(page.lines.length>0||Boolean(page.plain?.trim()))&&!page.message&&children}</section>;
 }

@@ -13,7 +13,7 @@ export function archiveIndex(movies:string[][],series:string[][],tracks:typeof p
     entries.push({title:t[0],kind:"screen",href:"https://www.imdb.com/title/"+t[2]+"/",
       text:[t[0]+" ("+t[3]+")",t[4],t[5],actors&&"Cast: "+actors].filter(Boolean).join(". ")});
   }
-  for(const t of tracks)entries.push({title:t.title,kind:"music",href:t.url||"/co-curricular#listening",aliases:[t.artist,t.album].filter(Boolean),
+  for(const t of tracks)entries.push({title:t.title,kind:"music",href:t.url||"/listening",aliases:[t.artist,t.album].filter(Boolean),
     text:[t.title+" by "+(t.credit||t.artist),t.album,t.year,t.seconds&&Math.floor(t.seconds/60)+":"+String(t.seconds%60).padStart(2,"0")].filter(Boolean).join(" · ")});
   for(const a of [...ratings.highest,...ratings.ovas])entries.push({title:a.title,kind:"anime",href:a.url,
     text:[a.title,a.format,a.year,a.episodes&&a.episodes+" episodes",a.genres.join(", "),"Ojasvi’s score: "+a.score+"/100"].filter(Boolean).join(" · ")});

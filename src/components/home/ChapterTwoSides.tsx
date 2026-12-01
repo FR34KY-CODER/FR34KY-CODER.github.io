@@ -32,10 +32,11 @@ export function ChapterTwoSides(){
  const turn=useCallback((value:number)=>{
    const whole=Math.floor(value),fraction=value-whole;
    value=whole+Math.max(0,(fraction-.48)/.52);
+   const previous=progress.current;
    progress.current=value;
    stage.current?.style.setProperty("--departure",String(Math.max(0,value-3)));
    const from=stage.current?.dataset.roadFrom;
-   if(from!==undefined&&value<Number(from)-.02)delete stage.current!.dataset.roadFrom;
+   if(from!==undefined&&(value<Number(from)-.02||value<previous-.002))delete stage.current!.dataset.roadFrom;
    const index=stage.current?.dataset.roadFrom!==undefined?Number(stage.current.dataset.roadFrom):Math.min(3,Math.round(value));
    if(index!==active.current){active.current=index;setSelected(index);setPicked(null);}
    stage.current?.dispatchEvent(new Event("graph-turn"));
@@ -54,8 +55,10 @@ export function ChapterTwoSides(){
      turn(index);
      setPicked({arm:Number(match[2]),fiber:Number(match[3])});
    }
+   const observer=new ResizeObserver(()=>{if(stage.current)stage.current.style.setProperty("--stage-height",stage.current.offsetHeight+"px");schedule();});
+   if(stage.current)observer.observe(stage.current);
    update();restore();window.addEventListener("hashchange",restore);window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule);
-   return ()=>{window.removeEventListener("hashchange",restore);cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);};
+   return ()=>{observer.disconnect();window.removeEventListener("hashchange",restore);cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);};
  },[turn]);
  function choose(index:number){
    stopStreet();

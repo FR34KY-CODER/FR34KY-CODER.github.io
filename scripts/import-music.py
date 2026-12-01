@@ -8,7 +8,7 @@ import shutil
 import unicodedata
 from pathlib import Path
 
-from mutagen.mp3 import MP3
+
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +38,7 @@ def cover(data):
     return "/images/record-library/"+filename
 
 def run(source):
+    from mutagen.mp3 import MP3
     MEDIA.mkdir(parents=True,exist_ok=True)
     COVERS.mkdir(parents=True,exist_ok=True)
     seeds=json.loads((DATA/"playback.json").read_text(encoding="utf8"))

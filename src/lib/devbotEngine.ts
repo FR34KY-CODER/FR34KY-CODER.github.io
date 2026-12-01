@@ -104,7 +104,7 @@ export function resolveDevBotQuery(rawInput: string, pathname = "/"): Omit<BotRe
   if (/\b(anime|anilist|ovas?)\b/.test(topic))
     return personal("Ojasvi keeps an AniList with personal scores and a separate OVA shelf. Some of the highest rated are "+anime.highest.slice(0,3).map(a=>a.title).join(", ")+".","Browse anime","/co-curricular#anime");
   if (/\b(music|songs?|artists?|bands?|audiophile|listening|lossless)\b/.test(topic) || artists.some(a=>topic.includes(a.name.toLowerCase())))
-    return personal("Ojasvi listens to lossless music on Apple Music. His shelves include Bollywood, Indian indie and English tracks, with artists like Shreya Ghoshal, Dream Note and LINKIN PARK.","Listening room","/co-curricular#listening");
+    return personal("Ojasvi listens to lossless music on Apple Music. His shelves include Bollywood, Indian indie and English tracks, with artists like Shreya Ghoshal, Dream Note and LINKIN PARK.","Listening room","/listening");
   if (/\b(guitar|singing|vocals?|sketch(es)?|artwork|painting|reels?|instagram)\b/.test(topic))
     return personal("The studio has vocals, guitar, sketches and artwork from @fr34k_be4t, plus travel posts from @gt4_fr34k.","Open the studio","/co-curricular#studio");
   if (/\b(movies?|films?|cinema|shows?|series|television)\b/.test(topic))

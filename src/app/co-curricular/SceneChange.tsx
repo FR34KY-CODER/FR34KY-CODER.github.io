@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 
-const chapters = ["studio", "listening", "anime"] as const;
+const chapters = ["studio", "anime"] as const;
 type Chapter = (typeof chapters)[number];
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const segment = (p: number, start: number, end: number) =>
@@ -29,7 +29,7 @@ export function SceneChange() {
       touchY = 0,
       guard = 0;
     let focusBefore: HTMLElement | null = null;
-    const duration = { studio: 1050, listening: 2200, anime: 4700 };
+    const duration = { studio: 1050, anime: 4700 };
     const nodes = chapters.map((id) => document.getElementById(id)!);
     const motion: Animation[] = [];
     function animate(
@@ -173,22 +173,6 @@ export function SceneChange() {
           1,
         );
         animate(el.querySelector(".studio-menu"), lift, 0.31, 0.95);
-      } else if (id === "listening") {
-        animate(el, [{ opacity: 0 }, { opacity: 1 }], 0, 0.22);
-        el.querySelectorAll(".album-stack img").forEach((cover, i) => {
-          animate(
-            cover,
-            [
-              { translate: "0 -85vh", rotate: "-18deg", opacity: 0 },
-              { translate: "0 0", rotate: "0deg", opacity: 1 },
-            ],
-            0.04 + i * 0.16,
-            0.38 + i * 0.16,
-          );
-        });
-        el.querySelectorAll(
-          ".music-mast>div:last-child,:scope>.shelf-controls,.music-library",
-        ).forEach((part, i) => animate(part, lift, 0.48 + i * 0.09, 1));
       } else {
         animate(
           el,

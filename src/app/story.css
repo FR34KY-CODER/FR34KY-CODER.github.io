@@ -1,7 +1,8 @@
 /* Each sculpture has a reading interval before its threads start to travel. */
-@media (min-height:720px) and (prefers-reduced-motion:no-preference){
+@media (prefers-reduced-motion:no-preference){
  .home-stack .signal-journey{height:510svh}
- .signal-stage.swarm-stage{position:sticky;top:0}
+ body:has(.home-stack){overflow-x:clip}
+ .home-stack .signal-stage.swarm-stage{position:sticky;top:min(0px,calc(100svh - var(--stage-height,100svh)))}
 }
 #knowledge-plant{background:transparent;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:0}
 #knowledge-plant svg{width:clamp(43px,5vw,65px);height:auto;overflow:visible;filter:drop-shadow(0 2px 2px #20192065)}

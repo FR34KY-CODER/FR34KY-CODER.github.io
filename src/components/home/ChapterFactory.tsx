@@ -30,7 +30,7 @@ export function ChapterFactory() {
     const track = trackRef.current;
     const section = sectionRef.current;
     if (!viewport || !track || !section) return;
-    const media = window.matchMedia("(min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)");
+    const media = window.matchMedia("(prefers-reduced-motion: no-preference)");
     const items = Array.from(track.querySelectorAll<HTMLElement>(".factory-crate"));
     let centers: number[] = [];
     let previous = 0;

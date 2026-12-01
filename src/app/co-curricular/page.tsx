@@ -10,7 +10,7 @@ import cast from "@/data/screen-cast.json";
 import {Saiyan} from "./Saiyan";
 import {Studio} from "./Studio";
 import {SceneChange} from "./SceneChange";
-import {ListeningRoom} from "./ListeningRoom";
+
 
 import {useCatalog} from "@/context/Catalog";
 function posterSource(key:string){return /^(https:|\/)/.test(key)?key:'/images/screen/'+key+'.webp';}
@@ -45,7 +45,7 @@ export default function CulturePage(){
  return <div className="culture" data-night="" ref={root}>
   <div className="crt-intro" aria-hidden="true"><div className="crt-glass"><i/></div></div>
   <section id="cinema" className="cinema"><header className="culture-heading"><div><p className="culture-kicker">Co-curricular · Film & television</p><h1>On screen<span>.</span></h1></div>
-    <nav aria-label="Jump to section"><a href="#studio">Studio</a><a href="#listening">Music</a><a href="#anime">Anime</a></nav></header>
+    <nav aria-label="Jump to section"><a href="#studio">Studio</a><a href="#anime">Anime</a></nav></header>
     <div className="program-controls"><div className="shelf-controls"><button aria-pressed={!tv} onClick={()=>setTV(false)}>Movies <small>{films.length}</small></button><button aria-pressed={tv} onClick={()=>setTV(true)}>Series <small>{series.length}</small></button></div>
     </div>
     <PosterDrum key={String(tv)} titles={titles} paused={inspecting} posterSource={posterSource} onOpen={openTitle}/>
@@ -53,7 +53,7 @@ export default function CulturePage(){
     <dialog className="movie-ticket" ref={ticket} onWheel={e=>{const el=e.currentTarget;if(!e.ctrlKey&&e.deltaY>0&&el.scrollTop+el.clientHeight>=el.scrollHeight-1)closeTitle(Math.min(innerHeight*.65,e.deltaY));}} onCancel={e=>{e.preventDefault();closeTitle();}} aria-label={movie[0]+' ticket'}><button aria-label="Close ticket" onClick={()=>closeTitle()}><X size={18}/></button><Image className="ticket-poster" src={posterSource(movie[1])} width={240} height={360} alt={movie[0]+" poster"}/><div className="ticket-copy"><p className="culture-kicker">Admit one · {movie[6]}</p><h3>{movie[0]}</h3><small>{movie[3]} · {movie[4]}</small><p>{movie[5]}</p>{(cast as Record<string,string>)[movie[2]]&&<p><strong>Cast</strong><br/>{(cast as Record<string,string>)[movie[2]]}</p>}<a href={'https://www.imdb.com/title/'+movie[2]+'/'} target="_blank" rel="noreferrer">Open IMDb ↗</a></div></dialog>
   </section>
   <Studio/>
-  <ListeningRoom/><SceneChange/>
+  <SceneChange/>
   <section id="anime" className="anime"><header className="culture-heading"><div className="anime-name"><Saiyan/><div><p className="culture-kicker">Anime log · Scores out of 100</p><h2>My AniList</h2></div></div><a href="https://anilist.co/user/ANIM3FR34K/animelist">@ANIM3FR34K <ExternalLink size={15}/></a></header>
    {(["highest","ovas"] as const).map(group=><div className="anime-shelf" key={group}><h3>{group==="highest"?"Highest rated":"OVAs"}</h3><div className="anime-row">{ratings[group].map(a=><a key={a.url} href={a.url}><Image src={a.art} sizes="(max-width:600px) 42vw, 180px" width={240} height={350} alt=""/><b>{a.title}</b><span>{a.score}/100</span><div className="anime-info"><strong>{a.title}</strong><small>{a.year} · {a.format} · {a.episodes??"—"} episodes</small><p>{a.genres.join(" · ")}</p></div></a>)}</div></div>)}
   <div className="anime-marquee"><div className="anime-belt">{[0,1].map(copy=><div key={copy} aria-hidden={copy?true:undefined}>{[...ratings.highest,...ratings.ovas].map(a=><a tabIndex={copy?-1:0} key={a.url} href={a.url}><Image src={a.art} width={105} height={150} alt={a.title}/></a>)}</div>)}</div></div>

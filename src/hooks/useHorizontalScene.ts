@@ -78,7 +78,7 @@ export function useHorizontalScene(options?: UseHorizontalSceneOptions) {
     observer.observe(section);
 
     viewport.addEventListener("scroll", update, { passive: true });
-    media.add("(min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)", () => {
+    media.add("(prefers-reduced-motion: no-preference)", () => {
       viewport.scrollLeft = 0;
       const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
       const tween = gsap.to(viewport, {
@@ -86,7 +86,7 @@ export function useHorizontalScene(options?: UseHorizontalSceneOptions) {
         ease: "none",
         scrollTrigger: {
           trigger: section,
-          start: "top top",
+          start: () => section.offsetHeight>window.innerHeight+1?"bottom bottom":"top top",
           end: () => `+=${distance()}`,
           pin: true,
           scrub: 0.55,

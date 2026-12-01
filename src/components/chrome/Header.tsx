@@ -38,6 +38,7 @@ function useCityClock(timezone:string) {
 const NAV_LINKS = [
   { href: "/work", label: "Work" },
   { href: "/co-curricular", label: "Co-curricular" },
+  { href: "/listening", label: "Listening Room" },
   { href: "/life", label: "Life" },
   { href: "/contact", label: "Contact" },
 ];
