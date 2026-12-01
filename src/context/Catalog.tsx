@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { PROJECTS, type ProjectCaseStudy } from "@/data/projects";
-import library from "@/data/playback.json";
+import {library} from "@/lib/music";
 type Catalog = {
   city: string;
   timezone: string;

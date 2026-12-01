@@ -1,79 +1,105 @@
 "use client";
-
-import {useEffect,useMemo,useRef,useState} from "react";
 import Image from "next/image";
-import {Pause,Play,SkipBack,SkipForward,Volume2,VolumeX,X,Music2,ListMusic,Search} from "lucide-react";
+import {useCallback,useEffect,useRef,useState} from "react";
+import {ArrowDownLeft,Maximize2,Pause,Play,Search,SkipBack,SkipForward,Volume2,X} from "lucide-react";
 import {useCatalog} from "@/context/Catalog";
+import {sleeve} from "@/lib/music";
+import {MusicBrowser} from "@/components/music/MusicBrowser";
+import {Timeline} from "@/components/music/Timeline";
+import {BeatRing} from "@/components/music/BeatRing";
+import {LyricSheet} from "@/components/music/LyricSheet";
+export {playTrack,clock} from "@/lib/music";
 
-export function playTrack(index:number,order:number[]){
-  window.dispatchEvent(new CustomEvent("portfolio:play",{detail:{index,order}}));
-}
-export function clock(seconds:number){
-  return Math.floor(seconds/60)+":"+String(Math.floor(seconds%60)).padStart(2,"0");
-}
 export function PortfolioPlayer(){
-  const {tracks}=useCatalog();
-  const audio=useRef<HTMLAudioElement>(null),order=useRef<number[]>([]);
-  const [index,select]=useState<number|null>(null),[playing,setPlaying]=useState(false);
-  const [time,setTime]=useState(0),[duration,setDuration]=useState(0),[volume,setVolume]=useState(.8),[error,setError]=useState(false);
-  function load(i:number){setTime(0);setDuration(0);setError(false);select(i);}
-  function toggle(){
-    const a=audio.current;if(!a)return;
-    if(a.paused)void a.play().catch(()=>setError(true));else a.pause();
+ const {tracks}=useCatalog();
+ const local=useRef<HTMLAudioElement>(null),remote=useRef<HTMLAudioElement>(null);
+ const graph=useRef<AudioContext|null>(null),analyser=useRef<AnalyserNode|null>(null);
+ const finder=useRef<HTMLDialogElement>(null),stage=useRef<HTMLDialogElement>(null);
+ const order=useRef<number[]>([]),ownsFullscreen=useRef(false);
+ const [index,setIndex]=useState<number|null>(null),[playing,setPlaying]=useState(false),[volume,setVolume]=useState(.8);
+ const [time,setTime]=useState(0),[duration,setDuration]=useState(0),[error,setError]=useState(false);
+ const [browse,setBrowse]=useState(false),[expanded,setExpanded]=useState(false);
+ const track=index===null?null:tracks[index];
+ const isLocal=track?.src.startsWith("/");
+ const active=isLocal?local:remote;
+ const enableMeter=useCallback(async()=>{
+  const media=local.current;if(!media||!window.AudioContext)return;
+  try{
+   const ctx=graph.current??(graph.current=new AudioContext());
+   if(ctx.state!=="running")await ctx.resume();
+   if(!analyser.current&&ctx.state==="running"&&media===local.current){
+    const node=ctx.createAnalyser();node.fftSize=1024;node.smoothingTimeConstant=.76;
+    const src=ctx.createMediaElementSource(media);src.connect(node);node.connect(ctx.destination);analyser.current=node;
+   }
+  }catch{/* Audio playback remains available without visualisation. */}
+ },[]);
+ useEffect(()=>()=>{if(graph.current)void graph.current.close();},[]);
+ const openFinder=useCallback(()=>{setBrowse(true);finder.current?.showModal();requestAnimationFrame(()=>finder.current?.querySelector("input")?.focus());},[]);
+ useEffect(()=>{
+  const key=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openFinder();}};
+  document.addEventListener("keydown",key);return ()=>document.removeEventListener("keydown",key);
+ },[openFinder]);
+ function openStage(){
+  setExpanded(true);stage.current?.showModal();
+  if(isLocal)void enableMeter();
+  if(!document.fullscreenElement && document.documentElement.requestFullscreen){
+   void document.documentElement.requestFullscreen().then(()=>{ownsFullscreen.current=true;}).catch(()=>{});
   }
-  function advance(step:number){
-    if(index===null || !order.current.length)return;
-    const list=order.current;
-    const i=list[(list.indexOf(index)+step+list.length)%list.length];
-    if(i===index && audio.current){audio.current.currentTime=0;void audio.current.play().catch(()=>setError(true));}
-    else load(i);
-  }
-  useEffect(()=>{
-    function start(e:Event){
-      const data=(e as CustomEvent<{index:number;order:number[]}>).detail;
-      if(!tracks[data.index])return;
-      order.current=data.order.includes(data.index)?data.order:[data.index];
-      if(index===data.index)toggle();else load(data.index);
-    }
-    window.addEventListener("portfolio:play",start);return ()=>window.removeEventListener("portfolio:play",start);
-  },[index,tracks]);
-  useEffect(()=>{if(audio.current)audio.current.volume=volume;},[index,volume]);
-  const picker=useRef<HTMLDialogElement>(null);
-  const [query,setQuery]=useState("");
-  const [browsing,setBrowsing]=useState(false);
-  function openLibrary(){setBrowsing(true);picker.current?.showModal();picker.current?.querySelector("input")?.focus();}
-  const [limit,setLimit]=useState(20);
-  const matches=useMemo(()=>{
-    const normalize=(v:string)=>v.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
-    const q=normalize(query),words=q.split(" ");
-    return (browsing?tracks:[]).map((t,i)=>({t,i})).filter(({t})=>{const hay=normalize([t.title,t.artist,t.credit,t.album].join(" "));return words.every(w=>hay.includes(w));})
-      .sort((a,b)=>Number(normalize(b.t.title).startsWith(q))-Number(normalize(a.t.title).startsWith(q)));
-  },[browsing,query,tracks]);
-  const library=<dialog className="global-library" ref={picker} onClose={()=>setBrowsing(false)} aria-label="Music library">
-    <header><h2>Music library</h2><button aria-label="Close music library" onClick={()=>picker.current?.close()}><X/></button></header>
-    <label className="music-search"><Search aria-hidden="true" size={18}/><input type="search" aria-label="Search music library" placeholder="Search songs, artists and albums" value={query} onChange={e=>{setQuery(e.target.value);setLimit(20);}}/></label>
-    <small className="library-count">{matches.length} tracks</small><div>{matches.slice(0,limit).map(({t,i})=><button key={t.src} className="library-track" onClick={()=>{playTrack(i,matches.map(m=>m.i));picker.current?.close();}}>
-      <Image src={t.art} width={40} height={40} alt="" loading="lazy"/><span><b>{t.title}</b><small>{t.artist}</small></span><em>{t.kind==="Library"?clock(t.seconds):"Preview"}</em><Play size={15}/></button>)}
-    {matches.length>limit&&<button className="more-tracks" onClick={()=>setLimit(limit+20)}>Show more tracks</button>}
-    {!matches.length && <p>No matching songs.</p>}</div></dialog>;
-  if(index===null)return <>{library}<button className="global-music-launch" onClick={openLibrary}><Music2 size={16}/> Music</button></>;
-  const t=tracks[index];
-  return <>{library}<aside className="music-dock" aria-label="Now playing">
-    <audio key={t.src} ref={audio} src={t.src} autoPlay preload="metadata"
-      onLoadedMetadata={e=>{const d=e.currentTarget.duration;setDuration(Number.isFinite(d)?d:t.seconds);}}
-      onTimeUpdate={e=>setTime(e.currentTarget.currentTime)} onPlay={()=>{setPlaying(true);setError(false);}}
-      onPause={()=>setPlaying(false)} onEnded={()=>advance(1)} onError={()=>{setPlaying(false);setError(true);}}/>
-    <Image src={t.art} width={52} height={52} alt=""/>
-    <div className="dock-title"><b>{t.title}</b><small>{t.credit}</small>{error&&!t.url&&<small>Playback unavailable</small>}{error&&t.url&&<a href={t.url}>Open on Apple Music ↗</a>}</div>
-    <div className="transport"><button aria-label="Previous track" onClick={()=>advance(-1)}><SkipBack/></button>
-    <button className="play-disc" aria-label={playing?"Pause track":"Play track"} onClick={toggle}>{playing?<Pause/>:<Play/>}</button>
-    <button aria-label="Next track" onClick={()=>advance(1)}><SkipForward/></button></div>
-    <label className="scrub"><span>{clock(time)}</span><input aria-label="Seek track" type="range" min="0" max={duration||1} step=".1" value={Math.min(time,duration)} onChange={e=>{if(audio.current&&duration)audio.current.currentTime=+e.target.value;}}/><span>{clock(duration)}</span></label>
-    <label className="loudness">{volume?<Volume2/>:<VolumeX/>}<input aria-label="Volume" type="range" min="0" max="1" step=".02" value={volume} onChange={e=>setVolume(+e.target.value)}/></label>
-    <button aria-label="Browse music library" onClick={openLibrary}><ListMusic size={17}/></button>
-    <button aria-label="Close player" onClick={()=>{audio.current?.pause();select(null);}}><X size={17}/></button>
-  </aside></>;
+ }
+ function dismissStage(){setExpanded(false);if(ownsFullscreen.current&&document.fullscreenElement)void document.exitFullscreen().catch(()=>{});ownsFullscreen.current=false;}
+ function toggle(){
+  const a=active.current;if(!a||!track)return;
+  if(a.paused){if(isLocal)void enableMeter();void a.play().catch(()=>setError(true));}else a.pause();
+ }
+ function select(i:number){
+  if(!tracks[i])return;
+  active.current?.pause();setPlaying(false);setTime(0);setDuration(0);setError(false);setIndex(i);
+ }
+ function advance(step:number){
+  if(index===null||!order.current.length)return;
+  const list=order.current,next=list[(list.indexOf(index)+step+list.length)%list.length];
+  if(next===index&&active.current){active.current.currentTime=0;void active.current.play().catch(()=>setError(true));}
+  else select(next);
+ }
+ useEffect(()=>{
+  const start=(e:Event)=>{
+   const data=(e as CustomEvent<{index:number;order:number[]}>).detail;
+   if(!tracks[data.index])return;
+   order.current=data.order.filter(i=>!!tracks[i]);if(!order.current.includes(data.index))order.current=[data.index];
+   if(tracks[data.index].src.startsWith("/"))void enableMeter();
+   if(data.index===index)toggle();else select(data.index);
+  };
+  window.addEventListener("portfolio:play",start);return ()=>window.removeEventListener("portfolio:play",start);
+ });
+ useEffect(()=>{for(const a of [local.current,remote.current])if(a)a.volume=volume;},[volume]);
+ const transport=<div className="record-transport"><button aria-label="Previous track" onClick={()=>advance(-1)}><SkipBack/></button><button className="record-play" aria-label={playing?"Pause track":"Play track"} onClick={toggle}>{playing?<Pause/>:<Play/>}</button><button aria-label="Next track" onClick={()=>advance(1)}><SkipForward/></button></div>;
+ const level=<label className="record-volume"><Volume2 size={17}/><input aria-label="Volume" type="range" min={0} max={1} step=".01" value={volume} onChange={e=>setVolume(+e.target.value)}/></label>;
+ function audioEvents(which:"local"|"remote"){
+  const chosen=!!track&&(which==="local")===isLocal;
+  return {onLoadedMetadata:(e:React.SyntheticEvent<HTMLAudioElement>)=>{if(chosen)setDuration(Number.isFinite(e.currentTarget.duration)?e.currentTarget.duration:track!.seconds);},
+  onTimeUpdate:(e:React.SyntheticEvent<HTMLAudioElement>)=>{if(chosen)setTime(e.currentTarget.currentTime);},
+  onPlay:()=>{if(chosen){setPlaying(true);setError(false);}},onPause:()=>{if(chosen)setPlaying(false);},
+  onEnded:()=>{if(chosen)advance(1);},onError:()=>{if(chosen){setPlaying(false);setError(true);}}};
+ }
+ const art=track?.art||sleeve;
+ return <>
+ <audio ref={local} src={track&&isLocal?track.src:undefined} preload="metadata" autoPlay {...audioEvents("local")}/>
+ <audio ref={remote} src={track&&!isLocal?track.src:undefined} preload="metadata" autoPlay {...audioEvents("remote")}/>
+ <dialog ref={finder} aria-label="Find music" className="record-finder" onClose={()=>setBrowse(false)}><header><h2>Music library</h2><button aria-label="Close music library" onClick={()=>finder.current?.close()}><X/></button></header>{browse&&<MusicBrowser compact onChoose={()=>finder.current?.close()}/>}</dialog>
+ {!track?<button className="record-launch" onClick={openFinder}><Search size={17}/> Find music <kbd>⌘ / Ctrl K</kbd></button>:<aside className="music-dock record-dock" aria-label="Now playing">
+ <button className="dock-art" aria-label="Expand player" onClick={openStage}><Image src={art} width={54} height={54} alt=""/></button>
+ <button className="mini-title" onClick={openStage}><b>{track.title}</b><small>{error?"Playback unavailable":track.artist}</small></button>
+ {transport}<Timeline audio={active} time={time} duration={duration} playing={playing}/>{level}
+ {isLocal&&playing&&!expanded&&<BeatRing analyser={analyser} playing={playing}/>}
+ <button className="mini-find" aria-label="Search songs" onClick={openFinder}><Search size={18}/></button><button aria-label="Fullscreen player" onClick={openStage}><Maximize2 size={18}/></button>
+ <button aria-label="Close player" onClick={()=>{active.current?.pause();setIndex(null);setPlaying(false);}}><X size={16}/></button></aside>}
+ <dialog ref={stage} aria-label="Fullscreen music player" className="record-stage" onClose={dismissStage}>{expanded&&track&&<>
+ <div className="record-atmosphere" aria-hidden="true" style={{backgroundImage:`url("${encodeURI(art).replace(/"/g,"%22")}")`,animationPlayState:playing?"running":"paused"}}/>
+ <header><button aria-label="Minimize player" onClick={()=>stage.current?.close()}><ArrowDownLeft/></button><span>Now playing</span><button aria-label="Search music" onClick={openFinder}><Search/></button></header>
+ <div className="stage-layout"><section className="stage-record"><Image className="stage-cover" src={art} width={520} height={520} alt={track.album+" cover"}/><h2>{track.title}</h2><p>{track.credit||track.artist}</p><small>{track.album} {track.year&&" · "+track.year}</small>
+ <Timeline audio={active} playing={playing} time={time} duration={duration}/>{transport}{level}
+ {error&&<p>Playback unavailable. {track.url&&<a href={track.url}>Open recording ↗</a>}</p>}</section>
+ <LyricSheet key={track.src} track={track} time={time} seek={n=>{if(active.current&&duration)active.current.currentTime=Math.min(n,duration);}}/></div>
+ {isLocal&&<BeatRing analyser={analyser} playing={playing}/>}</>}</dialog>
+ </>;
 }
-
-
-

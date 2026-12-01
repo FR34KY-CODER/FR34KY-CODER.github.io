@@ -9,6 +9,7 @@ import { DeterministicDevBotCompanion } from "@/components/chrome/DeterministicD
 import "./culture.css";
 import "./city-edition.css";
 import "./story.css";
+import "./records.css";
 import { PortfolioPlayer } from "@/components/chrome/PortfolioPlayer";
 import { RouteIris } from "@/components/chrome/RouteIris";
 import { CustomCursor } from "@/components/chrome/CustomCursor";
@@ -77,6 +78,7 @@ export default function RootLayout({
     </html>
   );
 }
+
 
 
 
