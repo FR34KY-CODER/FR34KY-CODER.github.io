@@ -128,6 +128,7 @@ portfoolio-website/
 │   ├── init-admin.mjs                # One-time local admin initializer (reads password via stdin)
 │   ├── import-music.py               # Deduplicated MP3 & cover-art importer (mutagen + Pillow)
 │   ├── enrich-music.py               # Deezer / iTunes album art & artist portrait enricher
+│   ├── upload-release-audio.mjs      # Resumable GitHub Release uploader for public/music/downloads
 │   └── make_transparent.py           # Sprite transparency helper
 ├── src/
 │   ├── app/
@@ -238,7 +239,7 @@ When running on a local Node.js 24 server, `/admin` lets you manage **Movies**, 
 
 ---
 
-## Music Library Scripts
+## Music Library & GitHub Releases Audio Hosting
 
 To import local MP3 files into `public/music/downloads/`, extract embedded cover artwork to `public/images/record-library/`, and update `src/data/downloads.json`:
 
@@ -246,6 +247,12 @@ To import local MP3 files into `public/music/downloads/`, extract embedded cover
 pip install mutagen pillow
 python scripts/import-music.py /path/to/mp3-folder
 python scripts/enrich-music.py
+```
+
+`public/music/downloads/` is git-ignored so large MP3 libraries do not exceed GitHub's repository push or GitHub Pages' 1 GB site limits. Locally, tracks play directly from `public/music/downloads/`. For GitHub Pages (`GITHUB_ACTIONS=true`) or checkouts without local downloads, [next.config.ts](next.config.ts) sets `NEXT_PUBLIC_AUDIO_RELEASE_BASE` to stream them from the `audio-library-v1` GitHub Release. After importing new MP3s locally, sync them to the release with:
+
+```bash
+node scripts/upload-release-audio.mjs
 ```
 
 ---
